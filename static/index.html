@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sports Edge Finder</title>
+  <style>
+    :root { --bg:#0f1115; --card:#1a1d24; --text:#e8eaed; --muted:#9aa0a6; --green:#22c55e; --red:#ef4444; --accent:#3b82f6; --border:#2a2f3a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); padding-bottom:72px; }
+    header { position:sticky; top:0; background:rgba(15,17,21,.92); border-bottom:1px solid var(--border); padding:12px 16px; }
+    header h1 { margin:0; font-size:1.15rem; }
+    header p { margin:4px 0 0; color:var(--muted); font-size:.8rem; }
+    nav { display:flex; gap:8px; overflow-x:auto; padding:10px 16px; border-bottom:1px solid var(--border); }
+    nav button { flex:0 0 auto; background:var(--card); border:1px solid var(--border); color:var(--text); padding:8px 14px; border-radius:999px; cursor:pointer; }
+    nav button.active { background:var(--accent); border-color:var(--accent); }
+    main { padding:16px; max-width:900px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+    .row { display:flex; justify-content:space-between; gap:8px; }
+    .over { color:var(--green); font-weight:700; }
+    .under { color:var(--red); font-weight:700; }
+    .muted { color:var(--muted); font-size:.85rem; }
+    .bar { height:8px; border-radius:4px; background:#333; overflow:hidden; margin-top:6px; display:flex; }
+    .bar .o { background:var(--green); height:100%; }
+    .bar .u { background:var(--red); height:100%; }
+    footer { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--border); padding:10px 16px; font-size:.75rem; color:var(--muted); display:flex; justify-content:space-between; }
+    button.refresh { background:var(--accent); border:none; color:#fff; padding:6px 12px; border-radius:6px; cursor:pointer; }
+    .empty { color:var(--muted); padding:24px 0; text-align:center; }
+    input[type=search] { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); margin-bottom:12px; }
+  </style>
+</head>
+<body>
+  <header><h1>Sports Edge Finder</h1><p id="meta">Loading…</p></header>
+  <nav>
+    <button class="active" data-tab="edges">Edges</button>
+    <button data-tab="markets">Markets</button>
+    <button data-tab="parlays">Parlays</button>
+    <button data-tab="players">Players</button>
+    <button data-tab="slate">Slate</button>
+  </nav>
+  <main id="content"><div class="empty">Loading…</div></main>
+  <footer><span id="status">API</span><button class="refresh" onclick="doRefresh()">Refresh</button></footer>
+  <script>
+    let tab = 'edges';
+    const $ = s => document.querySelector(s);
+    document.querySelectorAll('nav button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); tab = btn.dataset.tab; load();
+      };
+    });
+    async function j(url){ const r = await fetch(url); if(!r.ok) throw new Error(await r.text()); return r.json(); }
+    function pct(x){ return x==null ? '—' : (Number(x)*100).toFixed(1)+'%'; }
+    async function loadMeta(){
+      try {
+        const h = await j('/health'); const latest = await j('/api/latest');
+        $('#meta').textContent = 'Active: ' + (latest.active_date||h.active_date||'—');
+        $('#status').textContent = 'Online';
+      } catch(e){ $('#meta').textContent = 'API offline'; $('#status').textContent = 'Offline'; }
+    }
+    async function load(){
+      const content = $('#content'); content.innerHTML = '<div class="empty">Loading…</div>';
+      try {
+        if(tab==='edges'){
+          const data = await j('/api/edges?limit=40');
+          content.innerHTML = '<h2>Top edges</h2>' + (data.edges||[]).map(e => {
+            const cls = (e.side||'').toLowerCase()==='over'?'over':'under';
+            return `<div class="card"><div class="row"><strong>${e.player}</strong><span class="${cls}">${(e.side||'').toUpperCase()} ${e.line} ${e.market}</span></div><div class="muted">Proj ${e.projected_mean??'—'} · Edge ${pct(e.edge)}</div></div>`;
+          }).join('') || '<div class="empty">No edges</div>';
+        } else if(tab==='markets'){
+          const data = await j('/api/markets?limit=60');
+          content.innerHTML = '<h2>Markets (Over % / Under %)</h2>' + (data.markets||[]).map(m => {
+            const po = Number(m.prob_over||0), pu = Number(m.prob_under||0);
+            return `<div class="card"><div class="row"><strong>${m.player}</strong><span class="muted">${m.market} ${m.line}</span></div><div class="row" style="margin-top:6px"><span class="over">OVER ${pct(po)}</span><span class="under">UNDER ${pct(pu)}</span></div><div class="bar"><div class="o" style="width:${po*100}%"></div><div class="u" style="width:${pu*100}%"></div></div></div>`;
+          }).join('') || '<div class="empty">No markets</div>';
+        } else if(tab==='parlays'){
+          const data = await j('/api/parlays?limit=8');
+          content.innerHTML = '<h2>Parlays</h2>' + (data.parlays||[]).map((p,i) => {
+            const legs = (p.legs||[]).map(l => `<div class="muted">${(l.side||'').toUpperCase()} ${l.line} ${l.market} — ${l.player}</div>`).join('');
+            return `<div class="card"><div class="row"><strong>Ticket #${i+1}</strong><span class="muted">EV ${pct(p.approx_ev)}</span></div>${legs}</div>`;
+          }).join('') || '<div class="empty">No parlays</div>';
+        } else if(tab==='players'){
+          content.innerHTML = '<input type="search" id="pq" placeholder="Search…" /><div id="plist"></div>';
+          const run = async q => {
+            const data = await j('/api/players?limit=80'+(q?'&q='+encodeURIComponent(q):''));
+            $('#plist').innerHTML = data.players.map(p => {
+              const sa = p.season_avg||{};
+              return `<div class="card"><strong>${p.name}</strong><div class="muted">${p.team||''} · ${p.position||''}</div><div class="muted">PTS ${sa.points??'—'} REB ${sa.rebounds??'—'} AST ${sa.assists??'—'}</div></div>`;
+            }).join('') || '<div class="empty">No players</div>';
+          };
+          $('#pq').oninput = e => run(e.target.value); await run('');
+        } else if(tab==='slate'){
+          const data = await j('/api/slate');
+          content.innerHTML = `<h2>Slate ${data.date||''}</h2>` + ((data.games||[]).map(g => `<div class="card"><strong>${g.away||'?'} @ ${g.home||'?'}</strong><div class="muted">${g.status||''} ${g.time_et||''}</div></div>`).join('') || '<div class="empty">No games</div>');
+        }
+      } catch(e){ content.innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+    }
+    async function doRefresh(){ try { await fetch('/api/refresh',{method:'POST'}); } catch(_){ } await loadMeta(); await load(); }
+    loadMeta(); load(); setInterval(()=>{ loadMeta(); if(document.visibilityState==='visible') load(); }, 60000);
+  </script>
+</body>
+</html>
