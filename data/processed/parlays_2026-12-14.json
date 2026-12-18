@@ -1,0 +1,25 @@
+{
+  "top_parlays": [
+    {
+      "n_legs": 4,
+      "approx_ev": 1.88,
+      "joint_prob": 0.288,
+      "legs": [
+        {"player": "Scottie Barnes", "side": "over", "line": 26.5, "market": "points", "edge": 0.326},
+        {"player": "Giannis Antetokounmpo", "side": "under", "line": 27.5, "market": "points", "edge": 0.241},
+        {"player": "Tyrese Maxey", "side": "under", "line": 5.5, "market": "assists", "edge": 0.222},
+        {"player": "Stephen Curry", "side": "over", "line": 26.5, "market": "points", "edge": 0.181}
+      ]
+    },
+    {
+      "n_legs": 3,
+      "approx_ev": 1.2,
+      "joint_prob": 0.35,
+      "legs": [
+        {"player": "Scottie Barnes", "side": "over", "line": 26.5, "market": "points", "edge": 0.326},
+        {"player": "LeBron James", "side": "over", "line": 7.5, "market": "assists", "edge": 0.142},
+        {"player": "Stephen Curry", "side": "over", "line": 26.5, "market": "points", "edge": 0.181}
+      ]
+    }
+  ]
+}
