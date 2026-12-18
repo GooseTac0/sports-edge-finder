@@ -1,0 +1,48 @@
+# Global settings for Sports Edge Finder
+
+project:
+  name: "Sports Edge Finder"
+  version: "0.1.0"
+  timezone: "America/Chicago"
+
+sports:
+  primary:
+    - nba
+    - nfl
+  secondary:
+    - mlb
+    - soccer
+    - esports
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  cache_dir: "data/cache"
+  lookback_days: 30
+  update_frequency_minutes: 30
+
+modeling:
+  min_games_for_player_projection: 5
+  shrinkage_factor: 0.3
+  home_advantage:
+    nba: 0.03
+    nfl: 0.025
+  rest_days_threshold: 1
+
+edges:
+  min_edge_for_prop: 0.04
+  min_edge_for_parlay_leg: 0.03
+  max_parlay_legs: 4
+  default_stake_unit: 1.0
+
+agents:
+  data_agent:
+    enabled: true
+  injury_agent:
+    enabled: true
+  modeling_agent:
+    enabled: true
+
+logging:
+  level: "INFO"
+  file: "logs/sports_edge.log"
