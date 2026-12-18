@@ -1,0 +1,11 @@
+{
+  "sport": "nba",
+  "date": "2026-12-17",
+  "collected_at": "2026-12-18T02:05:00Z",
+  "source": "sports_search",
+  "games": [
+    {"id": "nba-20261217-dal-phi", "away": "Dallas Mavericks", "home": "Philadelphia 76ers", "time_et": "in progress", "status": "live", "note": "4th quarter"},
+    {"id": "nba-20261217-por-ind", "away": "Portland Trail Blazers", "home": "Indiana Pacers", "time_et": "in progress", "status": "live", "note": "4th quarter"},
+    {"id": "nba-20261217-atl-den", "away": "Atlanta Hawks", "home": "Denver Nuggets", "time_et": "9:00 PM", "status": "scheduled"}
+  ]
+}

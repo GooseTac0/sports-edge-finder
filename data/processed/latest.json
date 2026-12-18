@@ -1,0 +1,12 @@
+{
+  "updated_at": "2026-12-18T02:04:18.957433+00:00",
+  "active_date": "2026-12-18",
+  "nba": {
+    "slate": "data/raw/nba/2026-12-18_slate.json",
+    "baselines": "data/processed/nba/player_baselines_2026-12-14.json",
+    "full_slate": "data/processed/nba/full_slate_2026-12-14.json",
+    "parlays": "data/processed/parlays_2026-12-14.json",
+    "team_defense": "data/processed/nba/team_defense_profiles.json",
+    "note": "Baselines/edges still seeded from 2026-12-14 until live stats pipeline is connected"
+  }
+}
