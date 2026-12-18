@@ -1,0 +1,9 @@
+{
+  "edges": [
+    {"player": "Scottie Barnes", "market": "points", "side": "over", "line": 26.5, "projected_mean": 32.6, "edge": 0.326, "model_prob": 0.826, "opponent": "Charlotte Hornets"},
+    {"player": "Giannis Antetokounmpo", "market": "points", "side": "under", "line": 27.5, "projected_mean": 22.9, "edge": 0.241, "model_prob": 0.741, "opponent": "Chicago Bulls"},
+    {"player": "Tyrese Maxey", "market": "assists", "side": "under", "line": 5.5, "projected_mean": 4.0, "edge": 0.222, "model_prob": 0.722, "opponent": "Orlando Magic"},
+    {"player": "Stephen Curry", "market": "points", "side": "over", "line": 26.5, "projected_mean": 29.6, "edge": 0.181, "model_prob": 0.681, "opponent": "Memphis Grizzlies"},
+    {"player": "LeBron James", "market": "assists", "side": "over", "line": 7.5, "projected_mean": 8.4, "edge": 0.142, "model_prob": 0.642, "opponent": "New Orleans Pelicans"}
+  ]
+}
